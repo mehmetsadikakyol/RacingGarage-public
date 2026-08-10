@@ -1,0 +1,32 @@
+package com.digitaldash.racinggarage;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+
+public class ScreenReceiver extends BroadcastReceiver
+{          
+	  
+	public static boolean wasScreenOn = true;  
+	   
+		
+	@Override
+	public void onReceive(Context arg0, Intent arg1) {
+		// TODO Auto-generated method stub
+		
+		if (arg1.getAction().equals(Intent.ACTION_SCREEN_OFF))
+		{            
+			// do whatever you need to do here        
+			wasScreenOn = false;      
+		} 
+		else if (arg1.getAction().equals(Intent.ACTION_SCREEN_ON))
+		{           
+			// and do whatever you need to do here       
+			wasScreenOn = true;        
+		}   
+	}
+		
+}
+		
+

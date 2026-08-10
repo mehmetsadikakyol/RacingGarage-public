@@ -1,0 +1,9 @@
+sol on : -0,823m 0,356m 1,412m
+sag on : 0,823m 0,356m 1,412m
+sol arka : -0,823m  0,356m -1,443m
+sag arka : 0,823m  0,356m -1,443m
+
+
+stop
+kasa
+plaka

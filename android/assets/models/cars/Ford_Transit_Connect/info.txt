@@ -1,0 +1,9 @@
+sol on : -0,773m 0,314m 1,353m
+sag on : 0,773m 0,314m 1,353m
+sol arka : -0,773m  0,314m -1,532m
+sag arka : 0,773m  0,314m -1,532m
+
+
+stop
+kasa
+far
