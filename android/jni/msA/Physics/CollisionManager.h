@@ -35,6 +35,8 @@ class CollisionManager :  public PxSimulationEventCallback
 
 		virtual void onTrigger(PxTriggerPair* pairs, PxU32 count);
 
+		virtual void onAdvance(const PxRigidBody*const* bodyBuffer, const PxTransform* poseBuffer, const PxU32 count);
+
 };
 
 

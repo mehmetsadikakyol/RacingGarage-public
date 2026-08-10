@@ -76,7 +76,7 @@ void PhyScene::update(double deltaTime)
 
 				PxTransform trans = PhyUtils::getPhyTransform(transform);
 
-				if (!mPhyModelList[i]->mActor->isRigidStatic())
+				if (mPhyModelList[i]->mActor->getType() != PxActorType::eRIGID_STATIC)
 				{
 					PxRigidActor* rigidActor = (PxRigidActor*)mPhyModelList[i]->mActor;
 					if (rigidActor)
@@ -87,7 +87,7 @@ void PhyScene::update(double deltaTime)
 			}
 			else
 			{
-				if (!mPhyModelList[i]->mActor->isRigidStatic())
+				if (mPhyModelList[i]->mActor->getType() != PxActorType::eRIGID_STATIC)
 				{
 					PxRigidActor* rigidActor = (PxRigidActor*)mPhyModelList[i]->mActor;
 					matrix transform = PhyUtils::getMatrixTransform(rigidActor->getGlobalPose());
@@ -410,13 +410,6 @@ PxActor* PhyScene::createConvexDefinedActor(model* mdl)
 		convexDesc.points.count		= numVertices;
 		convexDesc.points.stride	= sizeof(PxVec3);
 		convexDesc.points.data		= verts;		
-		if (numFaces > 0)
-		{
-			convexDesc.triangles.count		= numFaces;
-			convexDesc.triangles.stride		= 3*sizeof(PxU32);
-			convexDesc.triangles.data		= tris;
-		}
-
 		convexDesc.flags			= PxConvexFlag::eCOMPUTE_CONVEX;
 
 
@@ -504,14 +497,14 @@ PxActor* PhyScene::createConvexDefinedActor(model* mdl)
 		{
 			newActor->setLinearDamping(0.0f);
 			newActor->setAngularDamping(1.0f);
-			newActor->setRigidDynamicFlag(PxRigidDynamicFlag::eKINEMATIC, false);
+			newActor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC, false);
 			newActor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
 		}
 		else
 		{
 			newActor->setLinearDamping(0.5f);
 			newActor->setAngularDamping(0.5f);
-			newActor->setRigidDynamicFlag(PxRigidDynamicFlag::eKINEMATIC, false);
+			newActor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC, false);
 		}
 
 		PxShape* shape;
@@ -579,7 +572,7 @@ PxActor* PhyScene::createBoxDefinedActor(model* mdl)
 	{
 		newActor->setLinearDamping(0.0f);
 		newActor->setAngularDamping(1.0f);
-		newActor->setRigidDynamicFlag(PxRigidDynamicFlag::eKINEMATIC, false);		
+		newActor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC, false);		
 		//newActor->wakeUp(0.33);
 		newActor->setMass(1);
 

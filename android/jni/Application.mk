@@ -1,11 +1,9 @@
-NDK_TOOLCHAIN_VERSION := 4.6
 APP_OPTIM := release
-APP_PLATFORM := android-9
-#APP_STL := stlport_static
-APP_STL := gnustl_shared
-#APP_ABI := armeabi armeabi-v7a x86 mips
-APP_ABI := x86 armeabi-v7a
+APP_PLATFORM := android-21
+APP_STL := c++_shared
+APP_ABI := arm64-v8a x86_64
 APP_CPPFLAGS += -fexceptions -frtti
+APP_CFLAGS += -Wno-nonportable-include-path -Wno-invalid-source-encoding -Wno-error=literal-conversion -Wno-error=unused-value -Wno-error=switch
 
                      
    

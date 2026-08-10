@@ -220,13 +220,6 @@ void VehiclePhy::buildChassisConvexMesh()
 		convexDesc.points.data			= verts;
 
 
-		if (numFaces > 0)
-		{
-			convexDesc.triangles.count		= numFaces;
-			convexDesc.triangles.stride		= 3*sizeof(PxU32);
-			convexDesc.triangles.data		= tris;
-		}
-
 		convexDesc.flags				= PxConvexFlag::eCOMPUTE_CONVEX | PxConvexFlag::eINFLATE_CONVEX;
 
 		PxDefaultMemoryOutputStream buf;

@@ -16,11 +16,11 @@ enum
 	SAMPLEVEHICLE_UNDRIVABLE_SURFACE = 0x0000ffff
 };
 
-static PxSceneQueryHitType::Enum SampleVehicleWheelRaycastPreFilter(	
+static PxQueryHitType::Enum SampleVehicleWheelRaycastPreFilter(	
 	PxFilterData filterData0, 
 	PxFilterData filterData1,
 	const void* constantBlock, PxU32 constantBlockSize,
-	PxSceneQueryFlags& queryFlags)
+	PxHitFlags& queryFlags)
 {
 	//filterData0 is the vehicle suspension raycast.
 	//filterData1 is the shape potentially hit by the raycast.
@@ -28,7 +28,7 @@ static PxSceneQueryHitType::Enum SampleVehicleWheelRaycastPreFilter(
 	PX_UNUSED(constantBlockSize);
 	PX_UNUSED(constantBlock);
 	PX_UNUSED(filterData0);
-	return ((0 == (filterData1.word3 & SAMPLEVEHICLE_DRIVABLE_SURFACE)) ? PxSceneQueryHitType::eNONE : PxSceneQueryHitType::eBLOCK);
+	return ((0 == (filterData1.word3 & SAMPLEVEHICLE_DRIVABLE_SURFACE)) ? PxQueryHitType::eNONE : PxQueryHitType::eBLOCK);
 }
 
 

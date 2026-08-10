@@ -137,7 +137,7 @@ PxFilterFlags getVehicleFilterShader(
 
 	//enable CCD stuff -- for now just for everything or nothing.
 	if((filterData0.word3|filterData1.word3) & CCD_LINEAR)
-		pairFlags |= PxPairFlag::eCCD_LINEAR;
+		pairFlags |= PxPairFlag::eDETECT_CCD_CONTACT;
 
 	// The pairFlags for each object are stored in word2 of the filter data. Combine them.
 	//pairFlags |= PxPairFlags(PxU16(filterData0.word2 | filterData1.word2));
@@ -258,14 +258,14 @@ void Physics::initialize()
 	}
 
 	
-	if(!PxInitExtensions(*mPhysicsSDK))
+	if(!PxInitExtensions(*mPhysicsSDK, NULL))
 	{
 		LOGE("PxInitExtensions failed!");
 	}
 
 	PxCookingParams params(scale);
 	params.meshWeldTolerance = 0.001f;
-	params.meshPreprocessParams = PxMeshPreprocessingFlags(PxMeshPreprocessingFlag::eWELD_VERTICES | PxMeshPreprocessingFlag::eREMOVE_UNREFERENCED_VERTICES | PxMeshPreprocessingFlag::eREMOVE_DUPLICATED_TRIANGLES);
+	params.meshPreprocessParams = PxMeshPreprocessingFlags(PxMeshPreprocessingFlag::eWELD_VERTICES);
 	mCooking = PxCreateCooking(PX_PHYSICS_VERSION, *mFoundation, params);
 
 	//mCooking = PxCreateCooking(PX_PHYSICS_VERSION, *mFoundation, PxCookingParams());

@@ -180,6 +180,7 @@ JNIEXPORT int JNICALL Java_msA_Engine_game_getAchivementStatus(JNIEnv * env, job
 
 		return app->mProfile->mAchivementStatus[index];
 	}
+	return 0;
 }
 
 JNIEXPORT void JNICALL Java_msA_Engine_game_sendAvatarTexture( JNIEnv * env, jobject obj, jbyteArray jbIn, jint size, jstring owner, jstring nick)

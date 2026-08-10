@@ -363,3 +363,10 @@ void CollisionManager::onTrigger(PxTriggerPair* pairs, PxU32 count)
 {
 	count = count;
 }
+//--------------------------------------------------------------------------------------
+//
+//--------------------------------------------------------------------------------------
+void CollisionManager::onAdvance(const PxRigidBody*const* bodyBuffer, const PxTransform* poseBuffer, const PxU32 count)
+{
+	(void)count;
+}

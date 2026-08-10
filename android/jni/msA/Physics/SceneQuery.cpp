@@ -57,8 +57,6 @@ PxBatchQuery* SceneQueryData::setUpBatchedSceneQuery(PxScene* scene)
 	sqDesc.queryMemory.userRaycastTouchBuffer = mSqHitBuffer;
 	sqDesc.queryMemory.raycastTouchBufferSize = mNumQueries;
 	sqDesc.preFilterShader = mPreFilterShader;
-	sqDesc.spuPreFilterShader = mSpuPreFilterShader;
-	sqDesc.spuPreFilterShaderSize = mSpuPreFilterShaderSize;
 	return scene->createBatchQuery(sqDesc);
 }
 
