@@ -16,9 +16,8 @@ import javax.microedition.khronos.opengles.GL10;
 
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.InterstitialAd;
-import com.google.android.gms.common.api.GoogleApiClient;
-import com.google.android.gms.games.Games;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.games.PlayGames;
 
 
 
@@ -48,17 +47,8 @@ import android.widget.EditText;
 import android.app.Activity;
 import android.provider.Settings.System;
  
-import com.chartboost.sdk.CBLocation;
-import com.chartboost.sdk.Chartboost;
-import com.chartboost.sdk.ChartboostDelegate;
-import com.chartboost.sdk.InPlay.CBInPlay;
-import com.chartboost.sdk.Libraries.CBLogging.Level;
-import com.chartboost.sdk.Model.CBError.CBClickError;
-import com.chartboost.sdk.Model.CBError.CBImpressionError;
-import com.digitaldash.racinggarage.util.IabHelper;
-import com.digitaldash.racinggarage.util.IabHelper.IabAsyncInProgressException;
-import com.digitaldash.racinggarage.util.IabResult;
-import com.digitaldash.racinggarage.util.Purchase;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.ProductDetails;
 public class view extends GLSurfaceView {
    
  
@@ -90,7 +80,7 @@ public class view extends GLSurfaceView {
 	
 	public EditText editTextPlate;
 	
-	public GoogleApiClient mGoogleApiClient;
+	public boolean mSignedIn = false;
 	
 	boolean mSignInProgress = false;
 	
@@ -102,17 +92,13 @@ public class view extends GLSurfaceView {
 	
 	public boolean mRoomClosed;
 	
-	public boolean mCloseAds;
- 
     public view(Context context) 
     {
     		
     	
     	
         super(context);
-        
-        mCloseAds = false;
-        
+
         mRoomClosed = true;
         
         mSurfaceCreateMessageTaken = false;
@@ -371,92 +357,40 @@ public class view extends GLSurfaceView {
     	    }
     	}
       	
-		  // Called when consumption is complete
-	    IabHelper.OnConsumeFinishedListener mConsumeFinishedListener = new IabHelper.OnConsumeFinishedListener() {
-	        public void onConsumeFinished(Purchase purchase, IabResult result) {
-	        	
-	        	final RacingGarageActivity act = (RacingGarageActivity)mView.mContext;
-	            Log.d("msA", "Consumption finished. Purchase: " + purchase + ", result: " + result);
+    	private void launchPurchase(RacingGarageActivity act, String productId)
+    	{
+    		if (act.productDetailsArray == null || act.productDetailsArray.size() == 0)
+    			return;
 
-	            // if we were disposed of in the meantime, quit.
-	            if (act.mHelper == null) return;
+    		ProductDetails toPurchaseProduct = null;
+    		for (int i = 0; i < act.productDetailsArray.size(); i++) {
+    			ProductDetails details = act.productDetailsArray.get(i);
+    			if (details.getProductId().equals(productId)) {
+    				toPurchaseProduct = details;
+    			}
+    		}
+    		if (toPurchaseProduct == null)
+    			return;
 
-	            // We know this is the "gas" sku because it's the only one we consume,
-	            // so we don't check which sku was consumed. If you have more than one
-	            // sku, you probably should check...
-	            if (result.isSuccess()) 
-	            {
-	            	if (purchase.getSku().equals("rg_purchase_50000_gold")) 
-		            {
-	            		msA.Engine.game.sendIntData(41, 50000);
-		            }    				
-    				else if(purchase.getSku().equals("rg_purchase_100000_gold"))
-    				{
-    					msA.Engine.game.sendIntData(41, 100000);    					
-    				}
-    				else if(purchase.getSku().equals("rg_purchase_250000_gold"))
-    				{
-    					msA.Engine.game.sendIntData(41, 250000);    					
-    				}
-    				else if(purchase.getSku().equals("rg_purchase_750000_gold"))
-    				{
-    					msA.Engine.game.sendIntData(41, 750000);    					
-    				}
-    				else if(purchase.getSku().equals("rg_purchase_10_gem"))
-    				{
-    					msA.Engine.game.sendIntData(42, 50);    					
-    				}
-    				else if(purchase.getSku().equals("rg_purchase_50_gem"))
-    				{
-    					msA.Engine.game.sendIntData(42, 100);    					
-    				}
-	            }
-	            else 
-	            {
-	                act.complain("Error while consuming: " + result);
-	            }
-	            
-	            Log.d("msA", "End consumption flow.");
-	        }
-	    };
-	    
-	    
-	    // Callback for when a purchase is finished
-	    IabHelper.OnIabPurchaseFinishedListener mPurchaseFinishedListener = new IabHelper.OnIabPurchaseFinishedListener() {
-	        public void onIabPurchaseFinished(IabResult result, Purchase purchase) {
-	        	
-	        	final RacingGarageActivity act = (RacingGarageActivity)mView.mContext;
-	            Log.d("msA", "Purchase finished: " + result + ", purchase: " + purchase);
+    		String offerToken = toPurchaseProduct.getOneTimePurchaseOfferDetails().getOfferToken();
 
-	            // if we were disposed of in the meantime, quit.
-	            if (act.mHelper == null) return;
+    		BillingFlowParams.ProductDetailsParams productDetailsParams =
+    				BillingFlowParams.ProductDetailsParams.newBuilder()
+    						.setProductDetails(toPurchaseProduct)
+    						.setOfferToken(offerToken)
+    						.build();
 
-	            if (result.isFailure()) {
-	                act.complain("Error purchasing: " + result);	               
-	                return;
-	            }
-	            if (!act.verifyDeveloperPayload(purchase)) {
-	                act.complain("Error purchasing. Authenticity verification failed.");	               
-	                return;
-	            }
+    		BillingFlowParams billingFlowParams = BillingFlowParams.newBuilder()
+    				.setProductDetailsParamsList(java.util.Collections.singletonList(productDetailsParams))
+    				.build();
 
-	            Log.d("msA", "Purchase successful.");
+    		act.billingClient.launchBillingFlow(act, billingFlowParams);
+    	}
 
-	            try {
-					act.mHelper.consumeAsync(purchase, mConsumeFinishedListener);
-				} catch (IabAsyncInProgressException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-	            	           
-	        }
-	    };
-	    
-	    
     	public void updateGameRequest()
     	{
     		final RacingGarageActivity act = (RacingGarageActivity)mView.mContext;
-    		
+
     		class UpdateUIText implements Runnable
             {
              
@@ -502,27 +436,20 @@ public class view extends GLSurfaceView {
             	{
             		if (mOperationType == 1)
             		{
-            			if (mView.mGoogleApiClient != null)
+            			if (!mView.mSignInProgress)
             			{
-            				if (!mView.mSignInProgress)
-            				{
-            					
-            					mView.mSignInClicked = true;
-            					mView.mSignInProgress = true;
-        		    			if(!mView.mGoogleApiClient.isConnected())
-        		    				mView.mGoogleApiClient.connect();
-        		    			else
-        		    				mView.mGoogleApiClient.reconnect();            					
-            				}            				 
-            		     }
-            		} 
+            				mView.mSignInClicked = true;
+            				mView.mSignInProgress = true;
+            				act.signIn();
+            			}
+            		}
             		else if(mOperationType == 2)
             		{
-            			if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
-            			{    	 	
+            			if (mView.mSignedIn)
+            			{
             				mView.mSignInClicked = false;
             				mView.mSignInProgress = false;
-            				Games.signOut(mView.mGoogleApiClient);
+            				mView.mSignedIn = false;
             		        // show sign-in button, hide the sign-out button
             				msA.Engine.game.sendIntData(20, 0);
             		     }
@@ -545,25 +472,11 @@ public class view extends GLSurfaceView {
             		reqType = req;
             		
             	}
-            	public void run() 
+            	public void run()
             	{
-            		if (reqType == 1)
+            		if (reqType == 1 && mInterstitialAd != null)
             		{
-		     			if (mInterstitialAd.isLoaded()) 
-		     			{
-		     				mInterstitialAd.show();
-		     			}
-            		}
-            		if (reqType == 3)
-            		{	
-	            		if (!mInterstitialAd.isLoaded())
-	            		{
-		            		// Create ad request
-			    			AdRequest.Builder adRequestBuilder = new AdRequest.Builder();
-			
-				           	// Begin loading your interstitial
-			    			mInterstitialAd.loadAd(adRequestBuilder.build());
-	            		}
+	     				mInterstitialAd.show(act);
             		}
             	}
             }
@@ -653,22 +566,8 @@ public class view extends GLSurfaceView {
 			
 			if (exitReq != 0)
 			{
-				msA.Engine.game.sendIntData(7, 0);	
-				
-				// show ads
-				if (exitReq == 3)
-				{
-					mView.mCloseAds = true;
-									
-					if (Chartboost.hasInterstitial(CBLocation.LOCATION_GAME_SCREEN))
-						Chartboost.showInterstitial(CBLocation.LOCATION_GAME_SCREEN);
-					
-				}
-				else
-				{
-					// exit
-					act.runOnUiThread(new UpdateExitRequest());
-				}
+				msA.Engine.game.sendIntData(7, 0);
+				act.runOnUiThread(new UpdateExitRequest());
 			}
 			
 			if (sharescore != 0)
@@ -707,7 +606,7 @@ public class view extends GLSurfaceView {
 				msA.Engine.game.sendIntData(71, 0);	
 				try
 				{								
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
+					if (mView.mSignedIn) 
 	    			{ 
 						act.runOnUiThread(new MultiplayerRunnable(6));
 		    		}
@@ -718,9 +617,7 @@ public class view extends GLSurfaceView {
 				}
 				catch(Exception e)
 				{
-					if (mView.mGoogleApiClient != null)
-						mView.mGoogleApiClient.reconnect();  
-				} 
+				}
 			}
 			
 			if (reqInvite != 0)
@@ -728,7 +625,7 @@ public class view extends GLSurfaceView {
 				msA.Engine.game.sendIntData(67, 0);	
 				try
 				{								
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
+					if (mView.mSignedIn) 
 	    			{ 
 						act.runOnUiThread(new MultiplayerRunnable(5));
 		    		}
@@ -739,16 +636,14 @@ public class view extends GLSurfaceView {
 				}
 				catch(Exception e)
 				{
-					if (mView.mGoogleApiClient != null)
-						mView.mGoogleApiClient.reconnect();  
-				} 
+				}
 			}
 			if (reqAutoMatch != 0)
 			{
 				msA.Engine.game.sendIntData(60, 0);	
 				try
 				{								
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
+					if (mView.mSignedIn) 
 	    			{ 
 						act.runOnUiThread(new MultiplayerRunnable(1));
 		    		}
@@ -759,9 +654,7 @@ public class view extends GLSurfaceView {
 				}
 				catch(Exception e)
 				{
-					if (mView.mGoogleApiClient != null)
-						mView.mGoogleApiClient.reconnect();  
-				} 
+				}
 				
 			}
 			
@@ -772,7 +665,7 @@ public class view extends GLSurfaceView {
 				msA.Engine.game.sendIntData(16, 0);	
 				try
 				{								
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
+					if (mView.mSignedIn) 
 	    			{ 
 						for (int i = 0; i < 15; i++)
 		                {
@@ -812,7 +705,7 @@ public class view extends GLSurfaceView {
 			                    else if (i == 14)
 			                        achievement_id = "CgkIpLTpvP4EEAIQFg";	
 								
-								Games.Achievements.unlock(mView.mGoogleApiClient , achievement_id);
+								PlayGames.getAchievementsClient(act).unlock(achievement_id);
 								
 								msA.Engine.game.sendAchivementStatus(i, 2);
 		                    }
@@ -836,20 +729,16 @@ public class view extends GLSurfaceView {
 				{					
 					act.runOnUiThread(new UpdateInterstitial(act.mInterstitialAd, interstitialvis));				
 				}
-				else if (interstitialvis == 2)
-				{					
-					mView.mCloseAds = false;
-					if (Chartboost.hasInterstitial(CBLocation.LOCATION_GAME_SCREEN))
-						Chartboost.showInterstitial(CBLocation.LOCATION_GAME_SCREEN);
-					
-					Chartboost.cacheInterstitial(CBLocation.LOCATION_GAME_SCREEN);				
-				}
 				else if (interstitialvis == 3)
-				{					
-					if (act.mInterstitialAd != null)
-						act.runOnUiThread(new UpdateInterstitial(act.mInterstitialAd, interstitialvis));
-					if (act.mChartboostInited)
-						Chartboost.cacheInterstitial(CBLocation.LOCATION_GAME_SCREEN);	
+				{
+					if (act.mInterstitialAd == null)
+					{
+						act.runOnUiThread(new Runnable() {
+							public void run() {
+								act.loadInterstitialAd();
+							}
+						});
+					}
 				}
 			}
 			
@@ -866,105 +755,44 @@ public class view extends GLSurfaceView {
 			if (moreapps != 0)
 			{
 				msA.Engine.game.sendIntData(53, 0);
-				
-				if (Chartboost.hasMoreApps(CBLocation.LOCATION_GAME_SCREEN))
-				{				
-					Chartboost.showMoreApps(CBLocation.LOCATION_GAME_SCREEN);
-					
-					Chartboost.cacheMoreApps(CBLocation.LOCATION_GAME_SCREEN);
-				}
-				else
-				{
-					mView.mContext.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/developer?id=Digital+Dash")));					
-				}
+				mView.mContext.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/developer?id=Digital+Dash")));
 			}
 			
-			String payload = "DD164";
-
-
 			if (gold1req != 0)
 			{
-				msA.Engine.game.sendIntData(33, 0);	
-		        try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_50000_gold", RacingGarageActivity.RC_REQUEST_AI_APP,
-					            mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}
-		     			
+				msA.Engine.game.sendIntData(33, 0);
+				launchPurchase(act, "rg_purchase_50000_gold");
 			}
-			
+
 			if (gold2req != 0)
 			{
 				msA.Engine.game.sendIntData(34, 0);
-				try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_100000_gold", RacingGarageActivity.RC_REQUEST_AI_APP,
-					        mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}
-
+				launchPurchase(act, "rg_purchase_100000_gold");
 			}
 			if (gold3req != 0)
 			{
-				msA.Engine.game.sendIntData(35, 0);	
-				try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_250000_gold", RacingGarageActivity.RC_REQUEST_AI_APP,
-					        mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}
-
+				msA.Engine.game.sendIntData(35, 0);
+				launchPurchase(act, "rg_purchase_250000_gold");
 			}
 			if (gold4req != 0)
 			{
-				msA.Engine.game.sendIntData(36, 0);	
-				try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_750000_gold", RacingGarageActivity.RC_REQUEST_AI_APP,
-					        mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}
+				msA.Engine.game.sendIntData(36, 0);
+				launchPurchase(act, "rg_purchase_750000_gold");
 			}
 			if (gem1req != 0)
 			{
-				msA.Engine.game.sendIntData(37, 0);	
-				try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_25_gem", RacingGarageActivity.RC_REQUEST_AI_APP,
-					        mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}					
+				msA.Engine.game.sendIntData(37, 0);
+				launchPurchase(act, "rg_purchase_25_gem");
 			}
 			if (gem2req != 0)
 			{
-				msA.Engine.game.sendIntData(38, 0);	
-				try {
-					act.mHelper.launchPurchaseFlow(act, "rg_purchase_50_gem", RacingGarageActivity.RC_REQUEST_AI_APP,
-					        mPurchaseFinishedListener, payload);
-				} catch (IabAsyncInProgressException e) {
-					Log.e("in app", e.toString());
-				}
-		
+				msA.Engine.game.sendIntData(38, 0);
+				launchPurchase(act, "rg_purchase_50_gem");
 			}
-			
+
 			if (watchvideo != 0)
 			{
-				msA.Engine.game.sendIntData(40, 0);			
-				if (watchvideo == 1)
-				{
-					if (Chartboost.hasRewardedVideo(CBLocation.LOCATION_GAME_SCREEN)) 
-					{
-					    Chartboost.showRewardedVideo(CBLocation.LOCATION_GAME_SCREEN);
-					    Chartboost.cacheRewardedVideo(CBLocation.LOCATION_GAME_SCREEN);
-					}
-					else 
-					{
-					    // We don't have a cached video right now, but try to get one for next time
-					    Chartboost.cacheRewardedVideo(CBLocation.LOCATION_GAME_SCREEN);
-					}
-
-				}				
+				msA.Engine.game.sendIntData(40, 0);
 			}
 			
 			
@@ -992,20 +820,23 @@ public class view extends GLSurfaceView {
 				msA.Engine.game.sendIntData(6, 0);	
 				try
 				{								
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected()) 
+					if (mView.mSignedIn) 
 	    			{ 
 						//update high Scores first
 						act.sendHighScores();
 						
-						int REQUEST_LEADERBOARD = 1;
-						act.startActivityForResult(Games.Leaderboards.getAllLeaderboardsIntent(mView.mGoogleApiClient), REQUEST_LEADERBOARD);
+						final int REQUEST_LEADERBOARD = 1;
+						PlayGames.getLeaderboardsClient(act).getAllLeaderboardsIntent()
+							.addOnSuccessListener(new com.google.android.gms.tasks.OnSuccessListener<Intent>() {
+								public void onSuccess(Intent intent) {
+									act.startActivityForResult(intent, REQUEST_LEADERBOARD);
+								}
+							});
 		    		}
 				}
 				catch(Exception e)
 				{
-					if (mView.mGoogleApiClient != null)
-						mView.mGoogleApiClient.reconnect();  
-				} 
+				}
 			
 			}
 			
@@ -1102,7 +933,7 @@ public class view extends GLSurfaceView {
 				
 				if (!mView.mRoomClosed)
 				{
-					if (mView.mGoogleApiClient != null && mView.mGoogleApiClient.isConnected())
+					if (mView.mSignedIn)
 					{
 						act.runOnUiThread(new MultiplayerRunnable(3));
 					}

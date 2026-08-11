@@ -62,18 +62,18 @@ void playMenu::createComponents()
 	buttonBack->mClick = playBack_click;
 
 
-	buttonCareer = createButton(0.32f, 1.0f, 0.2f, 0.525f, 0.11f,  "assets/gui/images/career.png", "assets/gui/images/careerdown.png");
+	buttonCareer = createButton(0.32f, 1.0f, 0.35f, 0.525f, 0.11f,  "assets/gui/images/career.png", "assets/gui/images/careerdown.png");
 	buttonCareer->mClick = career_click;
 
-	buttonRandomRace = createButton(0.32f, 1.0f, 0.5f, 0.525f, 0.10f,  "assets/gui/images/randomrace.png", "assets/gui/images/randomracedown.png");
+	buttonRandomRace = createButton(0.32f, 1.0f, 0.65f, 0.525f, 0.10f,  "assets/gui/images/randomrace.png", "assets/gui/images/randomracedown.png");
 	buttonRandomRace->mClick = randomrace_click;
 
 	buttonOnline = createButton(0.32f, 1.0f, 0.8f, 0.525f, 0.09f,  "assets/gui/images/online.png", "assets/gui/images/onlinedown.png");
 	buttonOnline->mClick = online_click;
 
-	labelCareer = createLabel(mFont, 0.2, 0.315, guiStrings::getString(43));
+	labelCareer = createLabel(mFont, 0.35, 0.315, guiStrings::getString(43));
 
-	labelRandomRace = createLabel(mFont, 0.5, 0.315, guiStrings::getString(44));
+	labelRandomRace = createLabel(mFont, 0.65, 0.315, guiStrings::getString(44));
 
 	labelOnline = createLabel(mFont, 0.8, 0.315, guiStrings::getString(45));
 
@@ -101,10 +101,8 @@ void playMenu::enable()
 		buttonBack->mVisible = true;
 		buttonCareer->mVisible = true;
 		buttonRandomRace->mVisible = true;
-		buttonOnline->mVisible = true;
 		labelCareer->mVisible = true;
 		labelRandomRace->mVisible = true;
-		labelOnline->mVisible = true;
 	}
 }
 

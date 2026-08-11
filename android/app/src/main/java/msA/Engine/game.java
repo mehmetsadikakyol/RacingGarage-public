@@ -10,7 +10,7 @@ public class game {
 		try
 		{
 			
-		  System.loadLibrary("gnustl_shared");
+		  //System.loadLibrary("gnustl_shared");
 		  System.loadLibrary("zip");
 	      System.loadLibrary("msAUtil");
 	      System.loadLibrary("msASound");

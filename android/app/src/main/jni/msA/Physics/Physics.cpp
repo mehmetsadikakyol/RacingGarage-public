@@ -242,7 +242,7 @@ void Physics::initialize()
 
 	PxAllocatorCallback* allocator = &gDefaultAllocatorCallback;
 
-	mFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, *allocator, getSampleErrorCallback());
+	mFoundation = PxCreateFoundation(PX_FOUNDATION_VERSION, *allocator, getSampleErrorCallback());
 	
 	if(!mFoundation)
 	{
