@@ -822,15 +822,15 @@
         mSensorX = motionManager.accelerometerData.acceleration.x;
         mSensorY = motionManager.accelerometerData.acceleration.y;
     
-        UIDeviceOrientation ori = [[UIDevice currentDevice] orientation];
-    
-        if (ori == UIDeviceOrientationLandscapeLeft)
-        {
-            mOrientationFactor = -1.0f;
-        }
-        else if (ori == UIDeviceOrientationLandscapeRight)
+        UIInterfaceOrientation ori = [[UIApplication sharedApplication] statusBarOrientation];
+
+        if (ori == UIInterfaceOrientationLandscapeLeft)
         {
             mOrientationFactor = 1.0f;
+        }
+        else if (ori == UIInterfaceOrientationLandscapeRight)
+        {
+            mOrientationFactor = -1.0f;
         }
     
         [msAengineInterface updateInput:3:0:mSensorX * mOrientationFactor: mSensorY * mOrientationFactor];
