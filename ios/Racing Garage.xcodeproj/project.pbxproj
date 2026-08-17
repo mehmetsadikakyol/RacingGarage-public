@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5591E7C23033A35A00E35E4B /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5591E7C13033A35A00E35E4B /* StoreKit.framework */; };
 		AB11EC4C1D15A1520032A691 /* Default-568h@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AB11EC461D15A1520032A691 /* Default-568h@2x.png */; };
 		AB11EC4D1D15A1520032A691 /* Default-667h@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AB11EC471D15A1520032A691 /* Default-667h@2x.png */; };
 		AB11EC4E1D15A1520032A691 /* Default-736h@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = AB11EC481D15A1520032A691 /* Default-736h@3x.png */; };
@@ -622,6 +623,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		5591E7C13033A35A00E35E4B /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		5591E7C33033A3A100E35E4B /* Racing Garage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Racing Garage.entitlements"; sourceTree = "<group>"; };
 		AB11EC461D15A1520032A691 /* Default-568h@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Default-568h@2x.png"; path = "Racing Garage/Default-568h@2x.png"; sourceTree = "<group>"; };
 		AB11EC471D15A1520032A691 /* Default-667h@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Default-667h@2x.png"; path = "Racing Garage/Default-667h@2x.png"; sourceTree = "<group>"; };
 		AB11EC481D15A1520032A691 /* Default-736h@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Default-736h@3x.png"; path = "Racing Garage/Default-736h@3x.png"; sourceTree = "<group>"; };
@@ -1373,6 +1376,7 @@
 				AB6C0ED91E6DAAA200E11A8C /* libLowLevel.a in Frameworks */,
 				AB6C0EDA1E6DAAA200E11A8C /* libLowLevelCloth.a in Frameworks */,
 				AB783F941E6DF533007454E9 /* GoogleMobileAds.framework in Frameworks */,
+				5591E7C23033A35A00E35E4B /* StoreKit.framework in Frameworks */,
 				AB6C0EDB1E6DAAA200E11A8C /* libPhysX3.a in Frameworks */,
 				AB6C0EDC1E6DAAA200E11A8C /* libPhysX3CharacterKinematic.a in Frameworks */,
 				AB6C0EDD1E6DAAA200E11A8C /* libPhysX3Common.a in Frameworks */,
@@ -1745,6 +1749,7 @@
 		AB31EC3D1D00860700BA4E04 /* Racing Garage */ = {
 			isa = PBXGroup;
 			children = (
+				5591E7C33033A3A100E35E4B /* Racing Garage.entitlements */,
 				AB6A8A421D084A9600B5D731 /* assets */,
 				AB3101CD1D008C8200BA4E04 /* InAppPurchaseController.h */,
 				AB3101CE1D008C8200BA4E04 /* InAppPurchaseController.m */,
@@ -2557,6 +2562,7 @@
 		AB6C0EAE1E6DA74300E11A8C /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				5591E7C13033A35A00E35E4B /* StoreKit.framework */,
 				AB6C0ECB1E6DAAA200E11A8C /* libLowLevel.a */,
 				AB6C0ECC1E6DAAA200E11A8C /* libLowLevelCloth.a */,
 				AB6C0ECD1E6DAAA200E11A8C /* libPhysX3.a */,
@@ -2620,7 +2626,7 @@
 				TargetAttributes = {
 					AB31EC3A1D00860700BA4E04 = {
 						CreatedOnToolsVersion = 7.3.1;
-						DevelopmentTeam = 59Y986B896;
+						DevelopmentTeam = 29YJB36X5B;
 						ProvisioningStyle = Automatic;
 						SystemCapabilities = {
 							com.apple.InAppPurchase = {
@@ -3371,10 +3377,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Racing Garage/Racing Garage.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COMPRESS_PNG_FILES = NO;
-				DEVELOPMENT_TEAM = 59Y986B896;
+				CURRENT_PROJECT_VERSION = 100;
+				DEVELOPMENT_TEAM = 29YJB36X5B;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -3391,17 +3399,20 @@
 					"$(PROJECT_DIR)/Racing\\ Garage/ext/GoogleMobileAds.framework/Headers",
 				);
 				INFOPLIST_FILE = "Racing Garage/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				INFOPLIST_KEY_CFBundleDisplayName = "Racing Garage";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.racing-games";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Racing\\ Garage/ext/physx/Lib/iosdevice",
 				);
+				MARKETING_VERSION = 2.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"-Wl,-ld_classic",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.mehmetakyol.Racing-Garage";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.digitaldash.Racing-Garage";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3414,10 +3425,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Racing Garage/Racing Garage.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Distribution";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COMPRESS_PNG_FILES = NO;
-				DEVELOPMENT_TEAM = 59Y986B896;
+				CURRENT_PROJECT_VERSION = 100;
+				DEVELOPMENT_TEAM = 29YJB36X5B;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -3430,18 +3443,21 @@
 					"$(PROJECT_DIR)/Racing\\ Garage/ext/GoogleMobileAds.framework/Headers",
 				);
 				INFOPLIST_FILE = "Racing Garage/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				INFOPLIST_KEY_CFBundleDisplayName = "Racing Garage";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.racing-games";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/Racing\\ Garage/ext/physx/Lib/iosdevice",
 				);
+				MARKETING_VERSION = 2.0;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"-Wl,-ld_classic",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.mehmetakyol.Racing-Garage";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.digitaldash.Racing-Garage";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
