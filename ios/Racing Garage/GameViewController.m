@@ -537,7 +537,11 @@
             [msAengineInterface sendInt:53 : 0];
 
             NSURL *url = [ [ NSURL alloc ] initWithString: @"https://itunes.apple.com/us/developer/digital-dash/id1087558294" ];
-            [[UIApplication sharedApplication] openURL:url];
+            
+            
+            [[UIApplication sharedApplication] openURL:url
+                                              options:@{}
+                                    completionHandler:nil];
         }
 
         if (watchvideo != 0)
@@ -571,7 +575,9 @@
             
             NSURL *url = [ [ NSURL alloc ] initWithString: @"https://www.facebook.com/digitaldashgames" ];
             
-            [[UIApplication sharedApplication] openURL:url];
+            [[UIApplication sharedApplication] openURL:url
+                                              options:@{}
+                                    completionHandler:nil];
         }
         
         if (highScoresVisReq != 0)
@@ -685,7 +691,9 @@
          
             NSURL *url = [ [ NSURL alloc ] initWithString: @"https://itunes.apple.com/us/app/racing-garage/id1087558295" ];
          
-            [[UIApplication sharedApplication] openURL:url];
+            [[UIApplication sharedApplication] openURL:url
+                                              options:@{}
+                                    completionHandler:nil];
         }
         
         if (gold1req != 0)
@@ -1353,8 +1361,6 @@
     UIImage *finalImage = [self drawGlToImage];
 
     
-    
-    
     {
         NSArray* dataToShare = @[finalImage];
         NSArray * excludeActivities = @[UIActivityTypeAssignToContact, UIActivityTypeCopyToPasteboard, UIActivityTypePostToWeibo, UIActivityTypePrint, UIActivityTypeMessage];
@@ -1428,7 +1434,7 @@
     int bitsPerPixel = 32;
     int bytesPerRow = 4 * width;
     CGColorSpaceRef colorSpaceRef = CGColorSpaceCreateDeviceRGB();
-    CGBitmapInfo bitmapInfo = kCGBitmapByteOrderDefault;
+    CGBitmapInfo bitmapInfo = kCGBitmapByteOrderDefault | kCGImageAlphaNoneSkipLast;
     CGColorRenderingIntent renderingIntent = kCGRenderingIntentDefault;
     CGImageRef imageRef = CGImageCreate(width, height, bitsPerComponent, bitsPerPixel, bytesPerRow, colorSpaceRef, bitmapInfo, provider, NULL, NO, renderingIntent);
     CGColorSpaceRelease(colorSpaceRef);
