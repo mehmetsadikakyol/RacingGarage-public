@@ -269,11 +269,11 @@ void mainMenu::createComponents()
 	float h = 0.5f;
 	float w = ((h * (float)mHeight) * 1.0f) / (float)mWidth;
 
-	imageHeader = new image(0.05f, -0.09f, w, h, 0.1f );
+	imageHeader = new image(0.95f - w, 0.08f, w, h, 0.1f );
 	imageHeader->setTextureName(0, "assets/textures/title.png");
 	engine::getInstance()->mGuiManager->addComponent(imageHeader);
 
-	imageHeader2 = new image(0.05f, -0.09f, w, h, 0.09f );
+	imageHeader2 = new image(0.95f - w, 0.08f, w, h, 0.09f );
 	imageHeader2->setTextureName(0, "assets/textures/titleglow.png");
 	imageHeader2->mBlendType = BlendType_ONE;
 	engine::getInstance()->mGuiManager->addComponent(imageHeader2);
@@ -288,7 +288,7 @@ void mainMenu::createComponents()
 	buttonGoToBonusMenu = createButton(0.11f, 1.0f, 0.93 , 0.72 , 0.08f,  "assets/gui/images/message.png", "assets/gui/images/message.png");
 	buttonGoToBonusMenu->mClick = gotobonus_click;
 
-	float vStart = 0.32;
+	float vStart = 0.22;
 	float voffset = 0.18;
 	float hStart = 0.12;
 
