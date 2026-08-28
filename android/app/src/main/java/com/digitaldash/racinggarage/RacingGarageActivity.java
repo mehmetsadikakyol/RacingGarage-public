@@ -7,6 +7,10 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import com.digitaldash.racinggarage.R;
 
 
@@ -85,7 +89,6 @@ import android.view.KeyEvent;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -179,13 +182,9 @@ implements SensorEventListener
         	{
         		try
         		{
-	            getWindow().getDecorView().setSystemUiVisibility(
-	                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-	                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-	                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-	                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-	                    | View.SYSTEM_UI_FLAG_FULLSCREEN
-	                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+	            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+	            controller.hide(WindowInsetsCompat.Type.systemBars());
+	            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         		}
         		catch (Throwable t)
         		{
@@ -526,12 +525,11 @@ implements SensorEventListener
 	    	//setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); 
 	    	setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 	    	
-	    	//Remove title bar 
-	    	this.requestWindowFeature(Window.FEATURE_NO_TITLE); 
-	    	
-	    	//Remove notification bar 
-	    	this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN); 
-	    	
+	    	//Remove title bar
+	    	this.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+	    	// Draw behind the system bars (replaces the deprecated FLAG_FULLSCREEN)
+	    	WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
 	    	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH)
 	    	{

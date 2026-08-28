@@ -1,0 +1,10 @@
+# msA.Engine.game exposes native methods called from the JNI bridge
+# (app/src/main/jni/game/interface.cpp, Java_msA_Engine_game_*) by exact
+# class/method name - keep it fully intact.
+-keep class msA.Engine.game {
+    *;
+}
+
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
