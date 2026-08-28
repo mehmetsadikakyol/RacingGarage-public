@@ -8,3 +8,9 @@
 -keepclasseswithmembernames class * {
     native <methods>;
 }
+
+# androidx.work (pulled in transitively) instantiates its Room database
+# implementation by reflection - R8 full-mode optimization under AGP 9's
+# proguard-android-optimize.txt strips it without this.
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }

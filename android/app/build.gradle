@@ -36,7 +36,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
             signingConfig signingConfigs.release
         }
     }
@@ -47,28 +47,29 @@ android {
             jni.srcDirs = []
         }
     }
+}
 
-    def ndkBuildExe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'ndk-build.cmd' : 'ndk-build'
+def ndkBuildExe = org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'ndk-build.cmd' : 'ndk-build'
+def ndkDirProvider = androidComponents.sdkComponents.ndkDirectory
 
-    task buildNative(type: Exec, description: 'Compile JNI source via NDK') {
-        commandLine "${android.ndkDirectory}/$ndkBuildExe",
-                '-C', file('src/main/jni').absolutePath,
-                '-j', Runtime.runtime.availableProcessors(),
-                'all',
-                'NDK_DEBUG=0'
-    }
+task buildNative(type: Exec, description: 'Compile JNI source via NDK') {
+    commandLine "${ndkDirProvider.get().asFile.absolutePath}/$ndkBuildExe",
+            '-C', file('src/main/jni').absolutePath,
+            '-j', Runtime.runtime.availableProcessors(),
+            'all',
+            'NDK_DEBUG=0'
+}
 
-    task cleanNative(type: Exec, description: 'Clean JNI object files') {
-        commandLine "${android.ndkDirectory}/$ndkBuildExe",
-                '-C', file('src/main/jni').absolutePath,
-                'clean'
-    }
+task cleanNative(type: Exec, description: 'Clean JNI object files') {
+    commandLine "${ndkDirProvider.get().asFile.absolutePath}/$ndkBuildExe",
+            '-C', file('src/main/jni').absolutePath,
+            'clean'
+}
 
-    clean.dependsOn 'cleanNative'
+clean.dependsOn 'cleanNative'
 
-    tasks.withType(JavaCompile) {
-        compileTask -> compileTask.dependsOn buildNative
-    }
+tasks.withType(JavaCompile) {
+    compileTask -> compileTask.dependsOn buildNative
 }
 
 configurations.all {
